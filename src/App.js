@@ -1,23 +1,47 @@
-import logo from './logo.svg';
-import './App.css';
+import './app.css';
+import {db} from './firebaseConnection';
+import { collection, addDoc } from 'firebase/firestore'
+import {useState} from 'react'
 
-function App() {
+ function App() {
+
+  const [titulo, setTitulo] = useState('')
+  const [autor, setAutor] = useState('')
+
+
+  async function handleAdd() {
+    await addDoc(collection(db,"posts") , {
+      titulo: titulo,
+      autor: autor,
+    })
+
+    .then( () => {
+      //caso dê tudo certo ira executar o codigo a baixo...
+      alert(`Você adicionou um post !`)
+      setAutor('')
+      setTitulo('')
+    } )
+
+    .catch( (error) => {
+      // caso dê qlqr tipo de erro vai cair neste codigo.
+      alert(`A adição do seu post falhou ! ${error}`)
+    } )
+
+  }
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <h1>Hello, World!</h1>
+
+      <div>
+        <label>Titulo:</label>
+        <input onChange={(e) => setTitulo(e.target.value)} value={titulo} placeholder="Titulo do post" type="text" />
+
+        <label>Autor:</label>
+        <input onChange={ (e) => setAutor(e.target.value) } value={autor} placeholder="Autor do post" type="text" />
+
+        <button onClick={handleAdd}>Enviar</button>
+      </div>
     </div>
   );
 }
